@@ -5,7 +5,6 @@ import passport from "passport";
 import session from "express-session";
 import { appConfig } from "./config/app.config";
 import connectToDatabase from "./config/database.config";
-import { asyncHandler } from "./middlewares/asyncHandler.middleware";
 import { errorHandler } from "./middlewares/errorHandler.middleware";
 import "./config/passport.config";
 import authRoutes from "./routes/auth.route";
