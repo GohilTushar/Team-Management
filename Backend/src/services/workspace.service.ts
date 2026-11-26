@@ -247,14 +247,15 @@ export const deleteWorkspaceService = async (
 
     await session.commitTransaction();
 
-    session.endSession();
-
     return {
       currentWorkspace: user.currentWorkSpace,
     };
   } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     throw error;
+  } finally {
+    await session.endSession();
   }
 };

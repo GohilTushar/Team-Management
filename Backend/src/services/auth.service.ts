@@ -64,20 +64,16 @@ export const loginOrCreateAccountService = async (data: {
       await user.save({ session });
     }
     await session.commitTransaction();
-    console.log("Session Committed");
 
-    session.endSession();
-    console.log("Session Ended");
-
-    return user ;
+    return user;
   } catch (error) {
-    await session.abortTransaction();
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     console.error("Error in loginOrCreateAccountService:", error);
-    session.endSession()
-  }
-  finally{
-    session.endSession();
-    console.log("Session Ended in finally block");
+    throw error;
+  } finally {
+    await session.endSession();
   }
 };
 
@@ -139,18 +135,18 @@ export const registerUserService = async (body: {
     await user.save({ session });
 
     await session.commitTransaction();
-    session.endSession();
-    console.log("End Session...");
 
     return {
       userId: user._id,
       workspaceId: workspace._id,
     };
   } catch (error) {
-    await session.abortTransaction();
-    session.endSession();
-
+    if (session.inTransaction()) {
+      await session.abortTransaction();
+    }
     throw error;
+  } finally {
+    await session.endSession();
   }
 };
 
