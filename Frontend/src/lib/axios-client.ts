@@ -24,6 +24,8 @@ API.interceptors.response.use(
 
     const customError: CustomError = {
       ...error,
+      // Show the server's message (e.g. "Invalid email or password") instead of axios' generic one
+      message: data?.message || error.message,
       errorCode: data?.errorCode || "UNKNOWN_ERROR",
     };
 

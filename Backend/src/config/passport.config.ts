@@ -48,7 +48,9 @@ passport.use(
         const user = await verifyUserService({ email, password });
         return done(null, user);
       } catch (error: any) {
-        return done(error, false, { message: error?.message });
+        // Wrong credentials are an auth failure, not a server error:
+        // done(null, false) makes the login controller respond 401 with this message
+        return done(null, false, { message: error?.message });
       }
     }
   )
