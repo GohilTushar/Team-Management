@@ -17,6 +17,10 @@ import taskRoutes from "./routes/task.route";
 
 const app = express();
 const BASE_PATH = appConfig.BASE_PATH;
+const isProduction = appConfig.NODE_ENV === "production";
+
+// Render/Railway etc. sit behind a proxy; needed so secure cookies are set over HTTPS
+if (isProduction) app.set("trust proxy", 1);
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -29,9 +33,11 @@ app.use(
     saveUninitialized: false,
     cookie: {
       maxAge: 24 * 60 * 60 * 1000, // 1 day
-      secure: process.env.NODE_ENV === "production",
+      secure: isProduction,
       httpOnly: true,
-      sameSite: "lax",
+      // Frontend and backend live on different domains in production,
+      // so the cookie must be allowed cross-site ("none" requires secure)
+      sameSite: isProduction ? "none" : "lax",
     },
   })
 );
@@ -46,6 +52,10 @@ app.use(
   })
 );
 
+
+app.get("/health", (_req, res) => {
+  res.status(200).json({ status: "ok" });
+});
 
 app.use(`${BASE_PATH}/auth`, authRoutes);
 app.use(`${BASE_PATH}/user`,isAuthenticated, userRoutes);

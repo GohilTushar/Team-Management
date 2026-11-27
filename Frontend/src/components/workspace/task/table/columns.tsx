@@ -73,7 +73,7 @@ export const getColumns = (projectId?: string): ColumnDef<TaskType>[] => {
               <DataTableColumnHeader column={column} title="Project" />
             ),
             cell: ({ row }: { row: Row<TaskType> }) => {
-              const project = row.original.project;
+              const project = row.original.projectId;
 
               if (!project) {
                 return null;

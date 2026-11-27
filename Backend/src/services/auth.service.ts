@@ -60,7 +60,7 @@ export const loginOrCreateAccountService = async (data: {
       });
       await member.save({ session });
 
-      user.currentWorkSpace = workspace?._id as mongoose.Schema.Types.ObjectId;
+      user.currentWorkSpace = workspace?._id as mongoose.Types.ObjectId;
       await user.save({ session });
     }
     await session.commitTransaction();
@@ -131,7 +131,7 @@ export const registerUserService = async (body: {
     });
     await member.save({ session });
 
-    user.currentWorkSpace = workspace._id as mongoose.Schema.Types.ObjectId;
+    user.currentWorkSpace = workspace._id as mongoose.Types.ObjectId;
     await user.save({ session });
 
     await session.commitTransaction();
